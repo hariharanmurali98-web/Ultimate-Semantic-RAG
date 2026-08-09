@@ -19,3 +19,21 @@ This project demonstrates a **Retrieval Augmented Generation (RAG)** pipeline us
 - **LLMs (GPT-4, Claude, Gemini, LLaMA)**
 
 ## 📂 Project Structure
+├── data/              # Sample documents
+├── src/               # Python scripts
+├── docker-compose.yml # Container setup
+├── requirements.txt   # Dependencies
+└── README.md          # Project documentation
+
+
+## ⚡ Quick Start
+1. Clone the repo:
+   ```bash
+   git clone https://github.com/<your-username>/Ultimate-Semantic-RAG.git
+   cd Ultimate-Semantic-RAG
+
+## Start services with Docker:
+cmd:
+docker-compose up -d
+Insert sample data and run queries.
+
