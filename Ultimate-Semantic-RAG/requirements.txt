@@ -1,0 +1,154 @@
+
+
+# --- 1. API Backend & Web Server ---
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+pydantic>=2.6.0
+python-multipart>=0.0.9
+
+# --- 2. Advanced Document Parsing & Ingestion ---
+pypdf>=4.0.0
+pymupdf>=1.23.0          # High-performance PDF parsing (FitZ)
+unstructured>=0.12.0     # For parsing complex layouts, tables, and mixed documents
+
+# --- 3. Embeddings, Vector Search & Orchestration ---
+#weaviate-client>=4.6.0
+#docker run -p 6333:6333 qdrant/qdrant
+#to run the qdrant vector database locally, then uncomment the line below to use it as your vector store
+#http://localhost:6333/dashboard#/console   -- to view the qdrant dashboard
+#other vector databases you can use include: Weaviate, Milvus, Pinecone, and Vespa. Each has its own strengths and weaknesses, so choose the one that best fits your needs.
+#https://qdrant.tech/documentation/quickstart/          --to learn more about qdrant vector database
+qdrant-client>=1.9.0
+langchain>=0.1.16
+langchain-community>=0.0.32
+langchain-openai>=0.1.3
+sentence-transformers>=2.5.0
+rank-bm25>=0.2.2          # Required for sparse/keyword retrieval in hybrid search
+
+# --- 4. Advanced Retrieval Optimization (Reranking) ---
+torch>=2.0.0              # Required for local cross-encoder models
+transformers>=4.38.0      # Required for running local rerankers
+
+# --- 5. Utilities, Environment & Monitoring ---
+python-dotenv>=1.0.0
+tiktoken>=0.6.0
+requests>=2.31.0
+loguru>=0.7.2             # Professional logging for production debugging
+
+
+
+# What Each Layer Does in a Production ArchitectureFastAPI & Uvicorn (fastapi, uvicorn, pydantic): Exposes your RAG system as an enterprise-ready REST API endpoint (e.g., /api/v1/query) so frontends or external services can call it asynchronously.Heavy Document Parsers (pymupdf, unstructured): Enterprise data rarely comes in clean text. These libraries handle complex layouts, tables, embedded images, and multi-column PDFs far better than basic parsers.Hybrid Search & Sparse Retrievers (rank-bm25, weaviate-client): Pure vector search often fails to find exact keyword matches (like error codes or proper nouns). Combining Weaviate's vector capabilities with BM25 keyword matching ensures high-precision retrieval.Cross-Encoder Rerankers (sentence-transformers, torch): In production, you fetch top $N$ candidates (e.g., 20 chunks) from the vector database, and pass them through a cross-encoder model to re-score and filter down to the top 3-5 most accurate chunks before sending them to the LLM. This is a critical talking point in interviews for reducing hallucinations.
+
+
+
+
+
+
+# ==========================================
+# ULTIMATE-SEMANTIC-RAG: MASTER SETUP GUIDE
+# ==========================================
+
+# ------------------------------------------
+# 1. DIRECTORY STRUCTURE & FILES TO CREATE
+# ------------------------------------------
+Ultimate-Semantic-RAG/
+│
+├── Rag-venv/               # Local virtual environment (Ignored by Git)
+├── data/                   # Folder for sample PDFs / documents
+├── src/                    # Python source code package
+│   ├── __init__.py
+│   ├── ingest.py           # Document parsing & vector insertion
+│   └── main.py             # FastAPI/RAG pipeline orchestration
+│
+├── .env                    # Environment variables (API keys - Ignored by Git)
+├── .gitignore              # Files/folders excluded from version control
+├── docker-compose.yml      # Multi-container orchestration (optional)
+└── requirements.txt        # Production-grade dependencies
+
+
+# ------------------------------------------
+# 2. PRODUCTION-GRADE 'requirements.txt'
+# ------------------------------------------
+# Copy and save this content as requirements.txt in your root folder:
+
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+pydantic>=2.6.0
+python-multipart>=0.0.9
+pypdf>=4.0.0
+pymupdf>=1.23.0
+unstructured>=0.12.0
+qdrant-client>=1.9.0
+langchain>=0.1.16
+langchain-community>=0.0.32
+langchain-openai>=0.1.3
+sentence-transformers>=2.5.0
+rank-bm25>=0.2.2
+torch>=2.0.0
+transformers>=4.38.0
+python-dotenv>=1.0.0
+tiktoken>=0.6.0
+requests>=2.31.0
+loguru>=0.7.2
+
+
+# ------------------------------------------
+# 3. PRODUCTION-GRADE '.gitignore'
+# ------------------------------------------
+# Copy and save this content as .gitignore in your root folder:
+
+Rag-venv/
+venv/
+.venv/
+env/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+data/embeddings_cache/
+
+
+# ------------------------------------------
+# 4. POWERSHELL SETUP & INSTALLATION COMMANDS
+# ------------------------------------------
+# Run these commands step-by-step in PowerShell from your project root folder:
+
+# Step A: Create and activate your virtual environment
+python -m venv Rag-venv
+Rag-venv\Scripts\Activate.ps1
+
+# Step B: Install dependencies safely using explicit Python invocation
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+
+
+# ------------------------------------------
+# 5. DOCKER & QDRANT PERSISTENT SETUP COMMANDS
+# ------------------------------------------
+# Run these commands in PowerShell to spin up Qdrant with an isolated volume:
+
+# 1. Clean up any existing conflicting containers or images if needed
+docker stop qdrant
+docker rm qdrant
+
+# 2. Create an isolated Docker volume for persistent storage
+docker volume create qdrant_storage
+
+# 3. Pull the latest Qdrant database image
+docker pull qdrant/qdrant
+
+# 4. Run the Qdrant container with persistent volume mapping & port binding
+docker run -d --name qdrant \
+  -p 6333:6333 -p 6334:6334 \
+  -v qdrant_storage:/qdrant/storage \
+  qdrant/qdrant
+
+# 5. Verify the container is running successfully
+docker ps
+
+# ------------------------------------------
+# 6. ACCESS URLS & VERIFICATION
+# ------------------------------------------
+# * Web Dashboard UI : http://localhost:6333/dashboard
+# * REST API Endpoint: http://localhost:6333
+# * gRPC API Endpoint: localhost:6334
